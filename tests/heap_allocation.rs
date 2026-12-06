@@ -63,3 +63,14 @@ fn many_boxes() {
         assert_eq!(*x, i);
     }
 }
+
+/// 長く生きる割り当てがあっても、ほかの解放された領域が再利用される
+#[test_case]
+fn many_boxes_long_lived() {
+    let long_lived = Box::new(1); // ずっと解放しない
+    for i in 0..HEAP_SIZE {
+        let x = Box::new(i);
+        assert_eq!(*x, i);
+    }
+    assert_eq!(*long_lived, 1);
+}

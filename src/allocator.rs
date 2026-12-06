@@ -1,10 +1,14 @@
-use linked_list_allocator::LockedHeap;
+use fixed_size_block::FixedSizeBlockAllocator;
 use x86_64::{
     VirtAddr,
     structures::paging::{
         FrameAllocator, Mapper, Page, PageTableFlags, Size4KiB, mapper::MapToError,
     },
 };
+
+pub mod bump;
+pub mod fixed_size_block;
+pub mod linked_list;
 
 /// ヒープ領域の先頭の仮想アドレス。ほかの用途と重ならず、見分けやすい値にしておく
 pub const HEAP_START: usize = 0x_4444_4444_0000;
@@ -13,7 +17,7 @@ pub const HEAP_SIZE: usize = 100 * 1024;
 
 /// `alloc` クレート（Box、Vec など）が使うグローバルアロケータ
 #[global_allocator]
-static ALLOCATOR: LockedHeap = LockedHeap::empty();
+static ALLOCATOR: Locked<FixedSizeBlockAllocator> = Locked::new(FixedSizeBlockAllocator::new());
 
 /// ヒープ領域のページを物理フレームにマップし、アロケータに渡す
 pub fn init_heap(
@@ -37,8 +41,32 @@ pub fn init_heap(
     }
 
     unsafe {
-        ALLOCATOR.lock().init(HEAP_START as *mut u8, HEAP_SIZE);
+        ALLOCATOR.lock().init(HEAP_START, HEAP_SIZE);
     }
 
     Ok(())
+}
+
+/// spin::Mutex で包んだ型。GlobalAlloc のメソッドは &self しか受け取らないので、
+/// 中身を書き換えるにはロックが要る。外部クレートの型に外部のトレイト（GlobalAlloc）を
+/// 実装することはできないため、自分の型として包む
+pub struct Locked<A> {
+    inner: spin::Mutex<A>,
+}
+
+impl<A> Locked<A> {
+    pub const fn new(inner: A) -> Self {
+        Locked {
+            inner: spin::Mutex::new(inner),
+        }
+    }
+
+    pub fn lock(&self) -> spin::MutexGuard<'_, A> {
+        self.inner.lock()
+    }
+}
+
+/// `addr` を `align` の倍数に切り上げる。`align` は 2 のべき乗でなければならない
+fn align_up(addr: usize, align: usize) -> usize {
+    (addr + align - 1) & !(align - 1)
 }

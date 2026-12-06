@@ -18,7 +18,7 @@
 # メモリ管理
 
 - [ページングの仕組み](ch08-paging-introduction.md)
-- [ページングの実装]()
+- [ページングの実装](ch09-paging-implementation.md)
 - [ヒープ割り当て]()
 - [アロケータの設計]()
 

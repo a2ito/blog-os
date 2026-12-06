@@ -6,6 +6,9 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 bootloader = "0.9"
+volatile = "0.2.6"
+spin = "0.9"
+lazy_static = { version = "1.5", features = ["spin_no_std"] }
 
 [profile.dev]
 panic = "abort"

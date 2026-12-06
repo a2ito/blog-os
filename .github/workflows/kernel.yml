@@ -1,0 +1,27 @@
+name: Kernel
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "README.md", "LICENSE-*"]
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "README.md", "LICENSE-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # rust-toolchain.toml に書いた nightly と rust-src、llvm-tools-preview を入れる
+      - run: rustup toolchain install
+      - run: cargo install bootimage --locked
+      - run: cargo bootimage

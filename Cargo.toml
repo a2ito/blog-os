@@ -5,6 +5,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+bootloader = "0.9"
 
 [profile.dev]
 panic = "abort"

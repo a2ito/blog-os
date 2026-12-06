@@ -13,7 +13,7 @@
 
 - [CPU 例外](ch05-cpu-exceptions.md)
 - [ダブルフォールト](ch06-double-faults.md)
-- [ハードウェア割り込み]()
+- [ハードウェア割り込み](ch07-hardware-interrupts.md)
 
 # メモリ管理
 

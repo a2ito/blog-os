@@ -2,7 +2,8 @@ use crate::gdt;
 use crate::{print, println};
 use lazy_static::lazy_static;
 use pic8259::ChainedPics;
-use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
+use crate::hlt_loop;
+use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame, PageFaultErrorCode};
 
 /// 主 PIC の割り込みを IDT の 32 番から始める。0〜31 は CPU 例外が使っている
 pub const PIC_1_OFFSET: u8 = 32;
@@ -33,6 +34,7 @@ lazy_static! {
     static ref IDT: InterruptDescriptorTable = {
         let mut idt = InterruptDescriptorTable::new();
         idt.breakpoint.set_handler_fn(breakpoint_handler);
+        idt.page_fault.set_handler_fn(page_fault_handler);
         unsafe {
             // ダブルフォールトのときは、壊れているかもしれない今のスタックではなく
             // IST に用意した別のスタックに切り替えてからハンドラを呼ぶ
@@ -54,6 +56,21 @@ pub fn init_idt() {
 /// ブレークポイント例外（int3 命令）のハンドラ
 extern "x86-interrupt" fn breakpoint_handler(stack_frame: InterruptStackFrame) {
     println!("EXCEPTION: BREAKPOINT\n{:#?}", stack_frame);
+}
+
+/// ページフォルトのハンドラ。原因になったアドレスとエラーコードを出して止まる
+extern "x86-interrupt" fn page_fault_handler(
+    stack_frame: InterruptStackFrame,
+    error_code: PageFaultErrorCode,
+) {
+    use x86_64::registers::control::Cr2;
+
+    println!("EXCEPTION: PAGE FAULT");
+    // CR2 レジスタには、ページフォルトを起こした仮想アドレスが入っている
+    println!("Accessed Address: {:?}", Cr2::read());
+    println!("Error Code: {:?}", error_code);
+    println!("{:#?}", stack_frame);
+    hlt_loop();
 }
 
 /// ダブルフォールトのハンドラ。ダブルフォールトからは復帰できないので戻らない

@@ -402,7 +402,7 @@ unsafe impl FrameAllocator<Size4KiB> for BootInfoFrameAllocator {
 
 edition 2024 では、戻り値の位置の `impl Iterator` は、引数のライフタイムをすべて捕捉する規則に変わった。
 `usable_frames` の戻り値も `&self` の借用を捕捉するので、イテレータが生きている間は `self` を変更できない。
-それでも `allocate_frame` で借用エラーにならないのは、イテレータが `nth` の呼び出しで使い切られ、`self.next += 1` の時点ではもう残っていないからである。
+それでも `allocate_frame` で借用エラーにならないのは、`self.usable_frames()` が返すイテレータは一時的な値で、`let` 文の終わりで破棄され、`self.next += 1` の時点ではもう残っていないからである。
 実際に、元記事と同じコードのままでビルドが通った。
 
 ## "New!" を画面に出す

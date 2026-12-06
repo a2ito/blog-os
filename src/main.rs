@@ -14,6 +14,15 @@ pub extern "C" fn _start() -> ! {
 
     blog_os::init();
 
+    use x86_64::registers::control::Cr3;
+
+    // CR3 レジスタには、いま使っているレベル 4 ページテーブルの物理アドレスが入っている
+    let (level_4_page_table, _) = Cr3::read();
+    println!(
+        "Level 4 page table at: {:?}",
+        level_4_page_table.start_address()
+    );
+
     println!("It did not crash!");
 
     #[cfg(test)]

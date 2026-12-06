@@ -1,0 +1,8 @@
+[book]
+title = "Rust で OS を作る"
+authors = ["a2-ito"]
+language = "ja"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/a2ito/blog-os"

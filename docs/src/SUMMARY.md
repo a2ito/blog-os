@@ -19,7 +19,7 @@
 
 - [ページングの仕組み](ch08-paging-introduction.md)
 - [ページングの実装](ch09-paging-implementation.md)
-- [ヒープ割り当て]()
+- [ヒープ割り当て](ch10-heap-allocation.md)
 - [アロケータの設計]()
 
 # マルチタスク

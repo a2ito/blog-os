@@ -1,8 +1,8 @@
 [unstable]
 # JSON で書いた自作ターゲットを使えるようにする（最近の nightly では明示が必要）
 json-target-spec = true
-# core と compiler_builtins を自作ターゲット向けにビルドし直す
-build-std = ["core", "compiler_builtins"]
+# core と compiler_builtins、alloc を自作ターゲット向けにビルドし直す
+build-std = ["core", "compiler_builtins", "alloc"]
 # memcpy などのメモリ関数を compiler_builtins に用意させる
 build-std-features = ["compiler-builtins-mem"]
 

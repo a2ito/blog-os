@@ -370,7 +370,8 @@ impl LinkedListAllocator {
 `init` と `add_free_region` の中では、`unsafe fn` の中なのに改めて `unsafe {}` を書いている。
 第9章で見たとおり、edition 2024 では `unsafe fn` の本体でも unsafe な操作を `unsafe {}` で囲む（囲まないと `unsafe_op_in_unsafe_fn` で警告になる）。
 `GlobalAlloc` の `alloc` や `dealloc` も `unsafe fn` なので、その中の unsafe な操作も同じく囲んでいる。
-元記事のコードも同じように囲んでいる。
+元記事のコードもおおむね同じように囲んでいる。
+ただし元記事は、固定サイズブロックアロケータの説明で「`unsafe fn` の本体全体が unsafe ブロックとして扱われる」と書いている。これは edition 2024 より前の扱いで、いまは囲む必要がある。
 
 ### 合う空き領域を探す
 

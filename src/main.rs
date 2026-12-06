@@ -5,29 +5,36 @@
 #![reexport_test_harness_main = "test_main"]
 
 use blog_os::println;
+use bootloader::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 
-/// ブートローダから呼ばれるエントリポイント
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
-    println!("Hello World{}", "!");
+// _start を自分で書く代わりに、型を検査してくれるマクロでエントリポイントを定める
+entry_point!(kernel_main);
 
+/// ブートローダから呼ばれるカーネルの本体
+fn kernel_main(boot_info: &'static BootInfo) -> ! {
+    use blog_os::memory::{self, BootInfoFrameAllocator};
+    use x86_64::{VirtAddr, structures::paging::Page};
+
+    println!("Hello World{}", "!");
     blog_os::init();
 
-    use x86_64::registers::control::Cr3;
+    let phys_mem_offset = VirtAddr::new(boot_info.physical_memory_offset);
+    let mut mapper = unsafe { memory::init(phys_mem_offset) };
+    let mut frame_allocator = unsafe { BootInfoFrameAllocator::init(&boot_info.memory_map) };
 
-    // CR3 レジスタには、いま使っているレベル 4 ページテーブルの物理アドレスが入っている
-    let (level_4_page_table, _) = Cr3::read();
-    println!(
-        "Level 4 page table at: {:?}",
-        level_4_page_table.start_address()
-    );
+    // まだ使われていないページを、VGA テキストバッファのフレームにマップする
+    let page = Page::containing_address(VirtAddr::new(0xdeadbeaf000));
+    memory::create_example_mapping(page, &mut mapper, &mut frame_allocator);
 
-    println!("It did not crash!");
+    // 新しいマッピングを通して、画面に "New!" と書く（文字と色の組を 4 つ、u64 1 つにまとめて書く）
+    let page_ptr: *mut u64 = page.start_address().as_mut_ptr();
+    unsafe { page_ptr.offset(400).write_volatile(0x_f021_f077_f065_f04e) };
 
     #[cfg(test)]
     test_main();
 
+    println!("It did not crash!");
     blog_os::hlt_loop();
 }
 

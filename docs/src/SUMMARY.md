@@ -5,7 +5,7 @@
 # 土台を作る
 
 - [OS に頼らない Rust のバイナリ](ch01-freestanding-binary.md)
-- [最小のカーネル]()
+- [最小のカーネル](ch02-minimal-kernel.md)
 - [VGA テキストモード]()
 - [テスト]()
 

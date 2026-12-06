@@ -6,7 +6,7 @@
 
 - [OS に頼らない Rust のバイナリ](ch01-freestanding-binary.md)
 - [最小のカーネル](ch02-minimal-kernel.md)
-- [VGA テキストモード]()
+- [VGA テキストモード](ch03-vga-text-mode.md)
 - [テスト]()
 
 # 割り込み

@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # rust-toolchain.toml の nightly と rust-src、llvm-tools-preview が入る
-      - run: rustup show active-toolchain
+      # rust-toolchain.toml に書いた nightly と rust-src、llvm-tools-preview を入れる
+      - run: rustup toolchain install
       - run: cargo install bootimage --locked
       - run: cargo bootimage

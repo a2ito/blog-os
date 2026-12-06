@@ -19,7 +19,7 @@ x86 の PC のファームウェアには、**BIOS**（Basic Input/Output System
 BIOS は1980年代からある古い規格で、仕組みが単純な一方、制約が多い。
 UEFI は新しい規格で機能が多いが、そのぶん準備することも多い。
 本書では BIOS で起動する[^uefi]。
-いまの UEFI のマシンの多くも、BIOS をまねる互換モードを持っている。
+以前の UEFI のマシンの多くは、BIOS をまねる互換モードを持っていた。
 
 [^uefi]: 本書で使う `bootloader` クレートの 0.9 系は UEFI に対応していない。はじめにの脚注で触れた元記事の第3版では、UEFI での起動も扱う予定になっている。
 
@@ -467,8 +467,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # rust-toolchain.toml の nightly と rust-src、llvm-tools-preview が入る
-      - run: rustup show active-toolchain
+      # rust-toolchain.toml に書いた nightly と rust-src、llvm-tools-preview を入れる
+      - run: rustup toolchain install
       - run: cargo install bootimage --locked
       - run: cargo bootimage
 ```
@@ -477,9 +477,8 @@ jobs:
 `paths-ignore` で、原稿（`docs/` 以下）や README、ライセンスだけの変更では走らないようにしている。
 `concurrency` は、同じプルリクエストで新しい push があったときに、古い実行を取り消す設定である。
 
-ツールチェーンを入れる手順は書いていない。
-rustup は、`rust-toolchain.toml` のあるディレクトリでコマンドが実行されると、そこに書かれた nightly と部品を入れる。
-`rustup show active-toolchain` は、どのツールチェーンが使われるかをログに残すために置いている。
+`rustup toolchain install` は、引数を付けずに実行すると `rust-toolchain.toml` を読み、そこに書かれた nightly と部品を入れる。
+rustup の版によっては、ツールチェーンが無いときに自動では入れないので、明示的に入れている。
 QEMU での起動までは CI では行わず、ビルドだけを確かめている。
 
 ## 元記事との違い

@@ -12,10 +12,19 @@ pub mod vga_buffer;
 
 use core::panic::PanicInfo;
 
-/// カーネルの初期化。GDT と IDT を読み込む
+/// カーネルの初期化。GDT と IDT を読み込み、PIC を初期化して割り込みを有効にする
 pub fn init() {
     gdt::init();
     interrupts::init_idt();
+    unsafe { interrupts::PICS.lock().initialize() };
+    x86_64::instructions::interrupts::enable();
+}
+
+/// 次の割り込みが来るまで CPU を止める（hlt）ことを繰り返す。空ループで CPU を回し続けない
+pub fn hlt_loop() -> ! {
+    loop {
+        x86_64::instructions::hlt();
+    }
 }
 
 /// テストとして実行できるもの。関数名を出してから実行し、通れば [ok] を出す。
@@ -45,7 +54,7 @@ pub fn test_panic_handler(info: &PanicInfo) -> ! {
     serial_println!("[failed]\n");
     serial_println!("Error: {}\n", info);
     exit_qemu(QemuExitCode::Failed);
-    loop {}
+    hlt_loop();
 }
 
 /// isa-debug-exit デバイスに書く値。0 と 1 は QEMU 自身の終了コードと紛れるので避ける
@@ -72,7 +81,7 @@ pub fn exit_qemu(exit_code: QemuExitCode) {
 pub extern "C" fn _start() -> ! {
     init();
     test_main();
-    loop {}
+    hlt_loop();
 }
 
 #[cfg(test)]

@@ -5,14 +5,16 @@
 #![test_runner(crate::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+pub mod gdt;
 pub mod interrupts;
 pub mod serial;
 pub mod vga_buffer;
 
 use core::panic::PanicInfo;
 
-/// カーネルの初期化。いまは IDT を読み込むだけ
+/// カーネルの初期化。GDT と IDT を読み込む
 pub fn init() {
+    gdt::init();
     interrupts::init_idt();
 }
 

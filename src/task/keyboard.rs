@@ -17,7 +17,7 @@ static SCANCODE_QUEUE: OnceCell<ArrayQueue<u8>> = OnceCell::uninit();
 /// キューが空で待っているタスクを起こすための Waker
 static WAKER: AtomicWaker = AtomicWaker::new();
 
-/// キーボード割り込みのハンドラから呼ばれる。割り込み中なので、割り当てもロックもしない
+/// キーボード割り込みのハンドラから呼ばれる。割り込み中なので、ヒープ割り当てをしない
 pub(crate) fn add_scancode(scancode: u8) {
     if let Ok(queue) = SCANCODE_QUEUE.try_get() {
         if queue.push(scancode).is_err() {
